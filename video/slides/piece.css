@@ -1,0 +1,21 @@
+/* Styles this piece adds on top of temporal.css (which the template owns).
+   index.html loads this file after temporal.css. */
+
+/* A slide with the "stack" class lays every image after the first exactly on
+   top of the first, so fragment images can change part of a diagram in place.
+   Used by the job card, whose ring overlays appear one per narrated item. */
+.reveal section.stack > p:not(:first-of-type) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+}
+.reveal section.stack > p:first-of-type {
+  margin: 0;
+}
+
+/* The closing slide: more room between "Thanks for watching" and the left edge. */
+.reveal section.thanks h1 {
+  padding-left: 60px;
+}

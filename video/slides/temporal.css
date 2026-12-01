@@ -1,0 +1,761 @@
+/**
+ * Temporal slide theme for reveal.js.
+ * Colors come from the design-system palette (dark): eight semantic roles
+ * (neutral / info / success / danger / warning / brand / accent / pink),
+ * each available in quiet / mid / loud. See the palette SVGs in 2-reference/brand.
+ */
+@import url(./fonts/league-gothic/league-gothic.css);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap');
+html * {
+  color-profile: sRGB;
+  rendering-intent: auto;
+}
+
+section.has-light-background, section.has-light-background h1, section.has-light-background h2, section.has-light-background h3, section.has-light-background h4, section.has-light-background h5, section.has-light-background h6 {
+  color: var(--pal-light-fg);
+}
+
+/*********************************************
+ * GLOBAL STYLES
+ *********************************************/
+:root {
+  /* ---- Design-system palette (dark). Semantic role x intensity. ---- */
+  --pal-bg: #121212;
+  --pal-fg: #fbfbfa;
+  --pal-light-fg: #1e1d1b;  /* text on a light background, from the light palette */
+  --pal-muted: #667ca1;
+
+  --pal-neutral-quiet: #243349;  --pal-neutral-mid: #667ca1;  --pal-neutral-loud: #465a78;
+  --pal-info-quiet:    #113264;  --pal-info-mid:    #0d74ce;  --pal-info-loud:    #0090ff;
+  --pal-success-quiet: #193b2d;  --pal-success-mid: #218358;  --pal-success-loud: #30a46c;
+  --pal-danger-quiet:  #641723;  --pal-danger-mid:  #ce2c31;  --pal-danger-loud:  #e5484d;
+  --pal-warning-quiet: #663300;  --pal-warning-mid: #ab6900;  --pal-warning-loud: #ffa800;
+  --pal-brand-quiet:   #1c0db2;  --pal-brand-mid:   #6169ed;  --pal-brand-loud:   #444ce7;
+  --pal-accent-quiet:  #402060;  --pal-accent-mid:  #8145b5;  --pal-accent-loud:  #8e4ec6;
+  --pal-pink-quiet:    #6d003b;  --pal-pink-mid:    #c4347c;  --pal-pink-loud:    #ff46a2;
+
+  /* ---- Light-palette steps used by the code highlighting ---- */
+  --pal-light-neutral-quiet: #e8efff;  --pal-light-neutral-loud: #92a4c3;
+  --pal-light-info-quiet:    #c2e5ff;
+  --pal-light-success-mid:   #5bb98b;
+  --pal-light-danger-mid:    #eb8e90;
+  --pal-light-warning-mid:   #ffc971;  --pal-light-warning-loud: #f0a01b;
+  --pal-light-brand-mid:     #a5a9f5;
+  --pal-light-accent-mid:    #be93e4;
+  --pal-light-pink-mid:      #ff8ec9;
+
+  --code-bg: var(--pal-bg);
+
+  /* ---- Reveal role mappings (drawn from the palette above) ---- */
+  --r-background-color: var(--pal-bg);
+  --r-main-font: Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+  --r-main-font-size: 18pt;
+  --r-main-color: var(--pal-fg);
+  --r-block-margin: 5px;
+  --r-heading-margin: 0 0 20px 0;
+  --r-heading-font: Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", Segoe UI Symbol, "Noto Color Emoji";
+  --r-heading-color: var(--pal-fg);
+  --r-heading2-color: var(--pal-fg);
+  --r-heading-line-height: 1.2;
+  --r-heading-letter-spacing: normal;
+  --r-heading-text-transform: none;
+  --r-heading-text-shadow: none;
+  --r-heading-font-weight: 200;
+  --r-heading1-text-shadow: none;
+  --r-heading1-size: 36pt;
+  --r-heading2-size: 28pt;
+  --r-heading3-size: 22pt;
+  --r-heading4-size: 10pt;
+  --r-code-font: Fira Code, Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace;
+  --r-link-color: var(--pal-info-loud);
+  --r-link-color-dark: var(--pal-info-mid);
+  --r-link-color-hover: var(--pal-info-mid);
+  --r-selection-background-color: var(--pal-neutral-loud);
+  --r-selection-color: var(--pal-fg);
+  --r-overlay-element-bg-color: 240, 240, 240;
+  --r-overlay-element-fg-color: 0, 0, 0;
+}
+
+/* Default background for content slides: the blobs baked into an image.
+   It's opaque, so it survives PDF export and compression with no special
+   handling. The flat palette color sits behind it as a fallback. */
+.reveal-viewport {
+  background-color: var(--r-background-color);
+  background-image: url(backgrounds/slides1.png);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/*********************************************
+ * SLIDE BACKGROUND IMAGES
+ * Attach to a slide via its slide comment, e.g.:
+ *   <!-- .slide: class="bg-title1" -->
+ * Paints a full-bleed background when that slide is the current one.
+ * (Uses :has(), supported in current Chrome / Safari / Edge.)
+ *********************************************/
+.reveal-viewport:has(section.bg-title1.present) { background-image: url(backgrounds/title1.png); }
+.reveal-viewport:has(section.bg-title2.present) { background-image: url(backgrounds/title2.png); }
+.reveal-viewport:has(section.bg-title3.present) { background-image: url(backgrounds/title3.png); }
+.reveal-viewport:has(section.bg-title4.present) { background-image: url(backgrounds/title4.png); }
+.reveal-viewport:has(section.bg-title5.present) { background-image: url(backgrounds/title5.png); }
+.reveal-viewport:has(section.bg-title6.present) { background-image: url(backgrounds/title6.png); }
+
+/* Shared sizing for any attached slide background */
+.reveal-viewport:has(section.present[class*="bg-"]) {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Title-background slides: left-justify the text (headers included) */
+.reveal section[class*="bg-title"] {
+  text-align: left;
+}
+
+/* Logo in the top-right of title slides. Pinned to the window and sized in
+   viewport units, so it stays in the corner, scales with the window (which is
+   how the deck scales too), and never gets clipped when the window narrows. */
+.reveal-viewport:has(section.present[class*="bg-title"])::after {
+  content: "";
+  position: fixed;
+  top: -5vmin;
+  right: -5vmin;
+  width: 56vmin;
+  height: 28vmin;
+  background: url(backgrounds/temporal_logo_full_white.svg) no-repeat top right;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Small logo in the bottom-left of every non-title slide. Same principles as
+   the title logo: pinned to the window, sized in vmin, never clipped. */
+.reveal-viewport:has(section.present:not([class*="bg-title"]))::before {
+  content: "";
+  position: fixed;
+  bottom: 0vmin;
+  left: 0vmin;
+  width: 20vmin;
+  height: 20vmin;
+  background: url(backgrounds/temporal_logo_small_white.svg) no-repeat bottom left;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* When notes are shown (showNotes / notes export), reveal reserves the right
+   side of the window for the notes panel. The window-pinned corner logos would
+   overlap it, so hide them while notes are visible. Covers both DOM layouts:
+   .reveal-viewport being the .reveal element itself, or an ancestor of it. */
+.reveal-viewport.show-notes::after,
+.reveal-viewport.show-notes::before,
+.reveal-viewport:has(.show-notes)::after,
+.reveal-viewport:has(.show-notes)::before {
+  display: none;
+}
+
+/* Reveal sets the notes panel text at a fixed 18px, which looks tiny once we
+   render the export at high resolution. Size it relative to the viewport so it
+   scales with the render resolution (~18px at the 1707-wide test size). */
+.reveal .speaker-notes {
+  font-size: 1.1vw;
+}
+
+/* --stacked export (?stacked): force reveal's "notes below the slide" layout at
+   any resolution. Reveal only does this natively below 1024px wide; these rules
+   mirror its small-screen layout so we get the stacked handout look at full 4K. */
+.stacked-notes .reveal.show-notes {
+  max-width: none;
+  max-height: 70vh;
+  border-left: 0;
+}
+.stacked-notes .reveal.show-notes .speaker-notes {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 30vh;
+  border: 0;
+}
+
+.reveal {
+  font-family: var(--r-main-font);
+  font-size: var(--r-main-font-size);
+  font-weight: 200;
+  color: var(--r-main-color);
+}
+
+.reveal ::selection {
+  color: var(--r-selection-color);
+  background: var(--r-selection-background-color);
+  text-shadow: none;
+}
+
+.reveal ::-moz-selection {
+  color: var(--r-selection-color);
+  background: var(--r-selection-background-color);
+  text-shadow: none;
+}
+
+.reveal .slides section,
+.reveal .slides section > section {
+  line-height: 1.3;
+  font-weight: inherit;
+}
+
+/*********************************************
+ * HEADERS
+ *********************************************/
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4,
+.reveal h5,
+.reveal h6 {
+  margin: var(--r-heading-margin);
+  color: var(--r-heading-color);
+  font-family: var(--r-heading-font);
+  font-weight: var(--r-heading-font-weight);
+  line-height: var(--r-heading-line-height);
+  letter-spacing: var(--r-heading-letter-spacing);
+  text-transform: var(--r-heading-text-transform);
+  text-shadow: var(--r-heading-text-shadow);
+  word-wrap: break-word;
+}
+
+.reveal h1 {
+  font-size: var(--r-heading1-size);
+}
+
+.reveal h2 {
+  font-size: var(--r-heading2-size);
+  color: var(--r-heading2-color);
+}
+
+.reveal h3 {
+  font-size: var(--r-heading3-size);
+}
+
+.reveal h4 {
+  font-size: var(--r-heading4-size);
+  color: var(--r-bold-color);
+  text-transform: uppercase;
+}
+
+.reveal h1 {
+  text-shadow: var(--r-heading1-text-shadow);
+}
+
+/*********************************************
+ * OTHER
+ *********************************************/
+.reveal p {
+  margin: var(--r-block-margin) 0;
+  line-height: 1.3;
+}
+
+/* Remove trailing margins after titles */
+.reveal h1:last-child,
+.reveal h2:last-child,
+.reveal h3:last-child,
+.reveal h4:last-child,
+.reveal h5:last-child,
+.reveal h6:last-child {
+  margin-bottom: 0;
+}
+
+/* Ensure certain elements are never larger than the slide itself */
+.reveal img,
+.reveal video,
+.reveal iframe {
+  max-width: 95%;
+  max-height: 95%;
+}
+
+.reveal strong,
+.reveal b {
+}
+
+.reveal em {
+  font-style: italic;
+}
+
+.reveal ol,
+.reveal dl,
+.reveal ul {
+  display: inline-block;
+  text-align: left;
+  margin: 0 0 0 1em;
+}
+
+.reveal ol {
+  list-style-type: decimal;
+}
+
+.reveal ul {
+  list-style-type: disc;
+}
+
+.reveal ul ul {
+  list-style-type: square;
+}
+
+.reveal ul ul ul {
+  list-style-type: circle;
+}
+
+.reveal ul ul,
+.reveal ul ol,
+.reveal ol ol,
+.reveal ol ul {
+  display: block;
+  margin-left: 40px;
+}
+
+.reveal dt {
+  font-weight: bold;
+}
+
+.reveal dd {
+  margin-left: 40px;
+}
+
+.reveal blockquote {
+  display: block;
+  position: relative;
+  width: 70%;
+  margin: var(--r-block-margin) auto;
+  padding: 5px;
+  font-style: italic;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.reveal blockquote p:first-child,
+.reveal blockquote p:last-child {
+  display: inline-block;
+}
+
+.reveal q {
+  font-style: italic;
+}
+
+.reveal pre {
+  display: block;
+  position: relative;
+  width: 90%;
+  margin: var(--r-block-margin) auto;
+  text-align: left;
+  font-size: 0.55em;
+  font-family: var(--r-code-font);
+  line-height: 1.2em;
+  word-wrap: break-word;
+}
+
+.reveal code {
+  font-family: var(--r-code-font);
+  text-transform: none;
+  tab-size: 2;
+}
+
+.reveal pre code {
+  display: block;
+  padding: 5px;
+  overflow: auto;
+  max-height: 400px;
+  word-wrap: normal;
+}
+
+/* Drop reveal's default drop-shadow on code blocks. Over the slide background
+   it reads as a wide, semi-transparent dark border around the monokai panel. */
+.reveal pre {
+  box-shadow: none;
+}
+
+.reveal .code-wrapper {
+  white-space: normal;
+}
+
+.reveal .code-wrapper code {
+  white-space: pre;
+}
+
+.reveal table {
+  margin: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.reveal table th {
+  font-weight: bold;
+}
+
+.reveal table th,
+.reveal table td {
+  text-align: left;
+  padding: 0.2em 0.5em 0.2em 0.5em;
+  border-bottom: 1px solid;
+}
+
+.reveal table th[align=center],
+.reveal table td[align=center] {
+  text-align: center;
+}
+
+.reveal table th[align=right],
+.reveal table td[align=right] {
+  text-align: right;
+}
+
+.reveal table tbody tr:last-child th,
+.reveal table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.reveal sup {
+  vertical-align: super;
+  font-size: smaller;
+}
+
+.reveal sub {
+  vertical-align: sub;
+  font-size: smaller;
+}
+
+.reveal small {
+  display: inline-block;
+  font-size: 0.6em;
+  line-height: 1.2em;
+  vertical-align: top;
+}
+
+.reveal small * {
+  vertical-align: top;
+}
+
+.reveal img {
+  margin: var(--r-block-margin) 0;
+}
+
+/*********************************************
+ * LINKS
+ *********************************************/
+.reveal a {
+  color: var(--r-link-color);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.reveal a:hover {
+  color: var(--r-link-color-hover);
+  text-shadow: none;
+  border: none;
+}
+
+.reveal .roll span:after {
+  color: var(--pal-fg);
+  background: var(--r-link-color-dark);
+}
+
+/*********************************************
+ * Frame helper
+ *********************************************/
+.reveal .r-frame {
+  border: 4px solid var(--r-main-color);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+}
+
+.reveal a .r-frame {
+  transition: all 0.15s linear;
+}
+
+.reveal a:hover .r-frame {
+  border-color: var(--r-link-color);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.55);
+}
+
+/*********************************************
+ * NAVIGATION CONTROLS
+ *********************************************/
+.reveal .controls {
+  color: var(--r-link-color);
+}
+
+/*********************************************
+ * PROGRESS BAR
+ *********************************************/
+.reveal .progress {
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--r-link-color);
+}
+
+/*********************************************
+ * PRINT BACKGROUND
+ *********************************************/
+@media print {
+  .backgrounds {
+    background-color: var(--r-background-color);
+  }
+}
+:root {
+  --r-bold-color: var(--pal-brand-mid);
+  --r-italic-color: var(--pal-accent-loud);
+  --r-inline-code-color: var(--pal-success-loud);
+  --r-list-bullet-color: var(--pal-brand-mid);
+}
+
+.reveal strong, .reveal b {
+  color: var(--r-bold-color);
+}
+.reveal em, .reveal i, .reveal blockquote {
+  color: var(--r-italic-color);
+}
+.reveal code {
+  color: var(--r-inline-code-color);
+}
+.reveal ul li::marker, .reveal ol li::marker {
+  color: var(--r-list-bullet-color);
+}
+
+/*********************************************
+ * CODE HIGHLIGHTING (palette-based)
+ * Replaces the external highlight.js theme; index.html no longer loads one.
+ * Token classes below are highlight.js's. The theme is based on the docs'
+ * Palenight (docs.temporal.io), with every color taken from the palette:
+ * mostly the light palette's pastel steps, on the dark ground. The same
+ * theme styles code on the Temporal learning site.
+ *********************************************/
+.reveal pre {
+  border: 1px solid var(--pal-neutral-quiet);
+  border-radius: 6px;
+}
+.reveal pre code,
+.reveal pre code.hljs {
+  background: var(--code-bg);
+  color: var(--pal-light-neutral-quiet);
+  border-radius: 6px;
+}
+.reveal :not(pre) > code { background: none; padding: 0; }
+
+.reveal .hljs-comment,
+.reveal .hljs-quote             { color: var(--pal-light-neutral-loud); font-style: italic; }
+.reveal .hljs-keyword,
+.reveal .hljs-selector-tag      { color: var(--pal-light-accent-mid); font-style: italic; }
+.reveal .hljs-string,
+.reveal .hljs-addition          { color: var(--pal-light-success-mid); }
+.reveal .hljs-number            { color: var(--pal-light-warning-loud); }
+.reveal .hljs-built_in,
+.reveal .hljs-title,
+.reveal .hljs-symbol            { color: var(--pal-light-brand-mid); }    /* function names */
+.reveal .hljs-literal,
+.reveal .hljs-name              { color: var(--pal-light-pink-mid); }     /* true, false, nil */
+.reveal .hljs-title.class_,
+.reveal .hljs-type,
+.reveal .hljs-attr              { color: var(--pal-light-warning-mid); }  /* class names and types */
+.reveal .hljs-operator          { color: var(--pal-light-info-quiet); }
+.reveal .hljs-punctuation,
+.reveal .hljs-meta              { color: var(--pal-light-accent-mid); }
+.reveal .hljs-deletion          { color: var(--pal-light-danger-mid); }
+.reveal .hljs-emphasis          { font-style: italic; }
+.reveal .hljs-strong            { font-weight: 600; }
+
+/*********************************************
+ * PALETTE HELPERS (for use inside slides)
+ *********************************************/
+/* Text color: <span class="c-info">…</span> */
+.reveal .c-neutral { color: var(--pal-neutral-loud); }
+.reveal .c-info    { color: var(--pal-info-loud); }
+.reveal .c-success { color: var(--pal-success-loud); }
+.reveal .c-danger  { color: var(--pal-danger-loud); }
+.reveal .c-warning { color: var(--pal-warning-loud); }
+.reveal .c-brand   { color: var(--pal-brand-loud); }
+.reveal .c-accent  { color: var(--pal-accent-loud); }
+.reveal .c-pink    { color: var(--pal-pink-loud); }
+
+/* Swatch grid: <ul class="swatches"><li><span class="chip sw-info"></span><span class="label">…</span></li>… */
+.reveal .swatches {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  justify-content: center; list-style: none; margin: 0; padding: 0;
+}
+.reveal .swatches li {
+  width: 150px; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--pal-neutral-quiet); font-size: 0.5em;
+}
+.reveal .swatches .chip  { display: block; height: 64px; }
+.reveal .swatches .label { display: block; padding: 6px 9px; background: var(--code-bg); text-align: left; }
+
+.reveal .sw-neutral { background: var(--pal-neutral-loud); }
+.reveal .sw-info    { background: var(--pal-info-loud); }
+.reveal .sw-success { background: var(--pal-success-loud); }
+.reveal .sw-danger  { background: var(--pal-danger-loud); }
+.reveal .sw-warning { background: var(--pal-warning-loud); }
+.reveal .sw-brand   { background: var(--pal-brand-loud); }
+.reveal .sw-accent  { background: var(--pal-accent-loud); }
+.reveal .sw-pink    { background: var(--pal-pink-loud); }
+
+/* Callout box: <div class="callout info"><span class="callout-title">Info</span>…</div> */
+.reveal .callout {
+  text-align: left; border-left: 5px solid var(--pal-neutral-loud);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 12px 18px; margin: 12px auto; border-radius: 4px; width: 80%;
+}
+.reveal .callout .callout-title { display: block; font-weight: 600; margin-bottom: 3px; }
+.reveal .callout.info    { border-left-color: var(--pal-info-loud); }
+.reveal .callout.info    .callout-title { color: var(--pal-info-loud); }
+.reveal .callout.success { border-left-color: var(--pal-success-loud); }
+.reveal .callout.success .callout-title { color: var(--pal-success-loud); }
+.reveal .callout.warning { border-left-color: var(--pal-warning-loud); }
+.reveal .callout.warning .callout-title { color: var(--pal-warning-loud); }
+.reveal .callout.danger  { border-left-color: var(--pal-danger-loud); }
+.reveal .callout.danger  .callout-title { color: var(--pal-danger-loud); }
+.reveal .callout.brand   { border-left-color: var(--pal-brand-loud); }
+.reveal .callout.brand   .callout-title { color: var(--pal-brand-loud); }
+.reveal .callout.accent  { border-left-color: var(--pal-accent-loud); }
+.reveal .callout.accent  .callout-title { color: var(--pal-accent-loud); }
+
+/*********************************************
+ * MERMAID DIAGRAMS
+ * A <pre class="mermaid"> is NOT a code block. Strip the code-block styling and
+ * force the deck's sans font everywhere, so mermaid measures and renders labels
+ * in the same font. (A font mismatch is what was clipping the node text.)
+ *********************************************/
+.reveal pre.mermaid {
+  border: none;
+  background: none;
+  box-shadow: none;
+  width: auto;
+  font-family: var(--r-main-font);
+  text-align: center;
+}
+.reveal .mermaid svg { max-width: 100%; max-height: 380px; height: auto; display: block; margin: 0 auto; }
+.reveal .mermaid text,
+.reveal .mermaid .nodeLabel,
+.reveal .mermaid .edgeLabel,
+.reveal .mermaid foreignObject div,
+.reveal .mermaid foreignObject span {
+  font-family: Inter, sans-serif !important;
+}
+/* Edge labels: kill the background box, keep the text light. */
+.reveal .mermaid .edgeLabel rect,
+.reveal .mermaid .edgeLabel foreignObject { opacity: 0; }
+.reveal .mermaid .edgeLabel,
+.reveal .mermaid .edgeLabel p,
+.reveal .mermaid .edgeLabel span { background: transparent !important; color: var(--pal-fg) !important; }
+.reveal .mermaid .edgeLabel text,
+.reveal .mermaid .edgeLabels text { fill: var(--pal-fg) !important; opacity: 1; }
+
+/*********************************************
+ * IMAGE FLOAT HELPERS
+ *********************************************/
+.reveal img.float-left {
+  float: left;
+  margin: 0 30px 20px 0;
+}
+
+.reveal img.float-right {
+  float: right;
+  margin: 0 0 20px 30px;
+}
+
+/* On slides marked .float-layout, let bullet text wrap beside a floated image
+   instead of dropping below it (overrides the theme's inline-block lists). */
+.reveal section.float-layout ul,
+.reveal section.float-layout ol {
+  display: block;
+  text-align: left;
+  margin-left: 0;
+  overflow: visible;
+}
+
+/* On slides marked .split, lay out image and text as two 50% columns.
+   The heading spans the full width and sits on top. */
+.reveal section.split {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.reveal section.split > h1,
+.reveal section.split > h2,
+.reveal section.split > h3,
+.reveal section.split > h4 {
+  flex: 0 0 100%;
+}
+
+.reveal section.split > p,
+.reveal section.split > img,
+.reveal section.split > ul,
+.reveal section.split > ol {
+  flex: 0 0 50%;
+  max-width: 50%;
+  box-sizing: border-box;
+  padding: 0 20px;
+}
+
+.reveal section.split > ul,
+.reveal section.split > ol {
+  display: block;
+  text-align: left;
+  margin: 0;
+}
+
+.reveal section.split img {
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+/* On slides marked .side-by-side, the image takes one column and the heading +
+   text share the other (image left, title-over-bullets right). Assumes one
+   image, one heading, and one list on the slide. The heading and list sit in
+   the middle two rows, and the flexible rows above and below them center the
+   pair as one block beside the image, so the image's height doesn't push them
+   apart. */
+.reveal section.side-by-side {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 40px;
+  align-content: center;
+  align-items: center;
+}
+
+.reveal section.side-by-side > p,
+.reveal section.side-by-side > img {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+}
+
+.reveal section.side-by-side > h1,
+.reveal section.side-by-side > h2,
+.reveal section.side-by-side > h3,
+.reveal section.side-by-side > h4 {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  text-align: left;
+}
+
+.reveal section.side-by-side > ul,
+.reveal section.side-by-side > ol {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: start;
+  display: block;
+  text-align: left;
+  margin: 0;
+  padding-left: 1em;  /* the bullets hang outside the list, so this lines them up with the heading's left edge */
+}
+
+.reveal section.side-by-side img {
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+/* On slides marked .headshot, the photo stands in for the presenter, who takes
+   the whole frame in the video. */
+.reveal section.headshot img {
+  width: 50%;
+}
