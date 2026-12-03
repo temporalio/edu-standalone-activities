@@ -4,7 +4,7 @@
 
 Note:
 
-Have you ever clicked Forgot Password, and the email just never showed up? So you click it again. A few minutes later, both emails arrive at once, and the link in the first one doesn't work anymore.
+Have you ever clicked Forgot Password, and the email just never showed up? So you click it again. A few minutes later, two different reset emails arrive, each with its own link, and the one in the first email doesn't work anymore.
 
 ---
 
@@ -15,7 +15,7 @@ Have you ever clicked Forgot Password, and the email just never showed up? So yo
 
 Note:
 
-Behind that button, the app usually doesn't send the email right away. It puts a job on a queue, something like "send Amy a reset email," and a Worker sends it a moment later. If the email provider is down, or the Worker restarts halfway through, that job can just disappear, and nobody can tell you what happened to it.
+Behind that button, the app usually doesn't send the email right away. It puts a job on a queue, something like "send Amy a reset email," and a Worker sends it a moment later. If the email provider is down, or the Worker restarts halfway through, that job can get stuck or just disappear, and nobody can tell you what happened to it. That's why you end up clicking again, and now two jobs send two different links.
 
 ---
 
@@ -33,27 +33,11 @@ Here's that setup: our app, a queue, and a Worker that calls the email provider.
 
 ---
 
-![](images/01-why-standalone-activities/sprawl-2.svg) <!-- .element: data-morph="sprawl" -->
-
-Note:
-
-To keep jobs from disappearing, teams keep adding pieces: retry logic, a status table, a scheduler, a dead-letter queue for jobs that keep failing, and a dashboard to watch it all. Now we're running eight things to send one email.
-
----
-
-![](images/01-why-standalone-activities/sprawl-3.svg) <!-- .element: data-morph="sprawl" data-morph-duration="1800" -->
-
-Note:
-
-Standalone Activities fold all of that into Temporal. If you've used Temporal, you know Activities have always had retries and timeouts, but they used to need a Workflow around them. A Standalone Activity is one we start directly from our app. Temporal saves the job before any Worker picks it up, retries it when it fails, and keeps its status and result where we can look them up.
-
----
-
 ![](images/01-why-standalone-activities/analogy-1.svg) <!-- .element: data-morph="analogy" -->
 
 Note:
 
-Putting a job on a plain queue is like dropping a letter in a mailbox. Once it's through the slot, we can't ask where it is.
+Putting a job on that queue is like dropping a letter in a mailbox.
 
 ---
 
@@ -61,11 +45,99 @@ Putting a job on a plain queue is like dropping a letter in a mailbox. Once it's
 
 Note:
 
-A Standalone Activity is more like a package with a tracking number. We can look it up any time, and if nobody's home, the carrier tries again.
+Once it's through the slot, it's hard to find out what happened to it.
 
 ---
 
-<!-- .slide: class="stack" -->
+![](images/01-why-standalone-activities/sprawl-2.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+To find out where jobs are, and keep them from disappearing, teams keep adding pieces: retry logic,
+
+---
+
+![](images/01-why-standalone-activities/sprawl-3.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+a status table,
+
+---
+
+![](images/01-why-standalone-activities/sprawl-4.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+a scheduler,
+
+---
+
+![](images/01-why-standalone-activities/sprawl-5.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+a dead-letter queue for jobs that keep failing,
+
+---
+
+![](images/01-why-standalone-activities/sprawl-6.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+and a dashboard to watch it all. Now we're running eight things to send one email.
+
+---
+
+![](images/01-why-standalone-activities/sprawl-7.svg) <!-- .element: data-morph="sprawl" data-morph-duration="1800" -->
+
+Note:
+
+Standalone Activities fold all of that into Temporal.
+
+---
+
+![](images/01-why-standalone-activities/sprawl-8.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+An Activity is a function that might fail, like calling an email provider, so Temporal retries it for us.
+
+---
+
+![](images/01-why-standalone-activities/sprawl-9.svg) <!-- .element: data-morph="sprawl" -->
+
+Note:
+
+A Standalone Activity is one we start directly from our app. Temporal saves the job before any Worker picks it up and keeps its status and result where we can look them up.
+
+---
+
+![](images/01-why-standalone-activities/analogy-3.svg) <!-- .element: data-morph="analogy" -->
+
+Note:
+
+Compared to that mailbox, it's more like a package with a tracking number.
+
+---
+
+![](images/01-why-standalone-activities/analogy-4.svg) <!-- .element: data-morph="analogy" -->
+
+Note:
+
+We can look it up any time,
+
+---
+
+![](images/01-why-standalone-activities/analogy-5.svg) <!-- .element: data-morph="analogy" -->
+
+Note:
+
+and if nobody's home, the carrier tries again.
+
+---
+
+<div class="r-stack">
 
 ![](images/01-why-standalone-activities/job.svg)
 
@@ -76,6 +148,8 @@ A Standalone Activity is more like a package with a tracking number. We can look
 ![](images/01-why-standalone-activities/job-ring-3.svg) <!-- .element: class="fragment" -->
 
 ![](images/01-why-standalone-activities/job-ring-4.svg) <!-- .element: class="fragment" -->
+
+</div>
 
 Note:
 
@@ -135,7 +209,7 @@ Remember clicking Forgot Password twice at the start? The first click starts a j
 
 Note:
 
-The second click tries to start a job with the same ID. That job's still running, so Temporal doesn't start another one, and Amy gets one email. One catch: if a Worker goes down right after the email is sent, a retry can send it again, so it's worth giving the provider an idempotency key, a unique value it uses to spot repeats.
+The second click tries to start a job with the same ID. That job's still running, so Temporal doesn't start another one, and Amy doesn't get a second reset link.
 
 ---
 
@@ -151,7 +225,7 @@ Right now, send_email is a job our app starts on its own.
 
 Note:
 
-If password resets later need more steps, like checking for suspicious activity first, send_email can become a step in a Workflow, and we don't have to change its code at all.
+If password resets later need more steps, like checking for suspicious activity first, send_email can become a step in a Workflow, Temporal's way of running several steps in order, and we don't have to change its code at all.
 
 ---
 

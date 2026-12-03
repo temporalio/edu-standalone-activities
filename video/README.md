@@ -15,7 +15,7 @@ The diagrams and Web UI screenshots, and how to regenerate them, are recorded in
 ## Where this piece differs from the template
 
 - The sample decks and `slides/images/sample/` were removed.
-- `slides/piece.css`, loaded by `slides/index.html` after `temporal.css`, adds a `stack` slide class that lays later images exactly on top of the first, so fragment images can change part of a diagram in place. The job card slide uses it to ring each row as it's named. It also adds a `thanks` class that indents the closing slide's title further from the left edge.
+- `slides/piece.css`, loaded by `slides/index.html` after `temporal.css`, adds a `thanks` class that indents the closing slide's title further from the left edge.
 
 ## Facts in the narration
 

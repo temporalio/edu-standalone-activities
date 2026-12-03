@@ -146,16 +146,10 @@ C1, C2, C3, C4 = 550, 1450, 2350, 3250
 BW = 500
 TOP, MID, BOT = (470, 220), (900, 260), (1380, 220)
 
-# Where each add-on box ends up inside Temporal, and what it's called there.
-ROWS = {
-    "Queue": (0, "Saved before any Worker sees it"),
-    "Retry": (1, "Retries with backoff"),
-    "Scheduler": (2, "Start delay"),
-    "Status": (3, "Status, attempt count, result"),
-    "DLQ": (4, "Failures kept with the job"),
-    "Dashboard": (5, "All of it in the Web UI"),
-}
-T_X, T_Y, T_W, T_H = 1050, 400, 1700, 1440
+# Which row of Temporal each add-on box folds into. The boxes keep their
+# labels, so the fold has nothing new to read.
+ROWS = {"Queue": 0, "Retry": 1, "Scheduler": 2, "Status": 3, "DLQ": 4, "Dashboard": 5}
+T_X, T_Y, T_W, T_H = 1050, 400, 1700, 1360
 ROW_X, ROW_W, ROW_H, ROW_Y0, ROW_GAP = 1120, 1560, 150, 640, 30
 
 
@@ -164,26 +158,46 @@ def grid(col, row):
     return col - BW / 2, y, BW, h
 
 
+# The order the narration names the add-ons in, one per frame.
+ADDED_ORDER = ["Retry", "Status", "Scheduler", "DLQ", "Dashboard"]
+SPRAWL_FOLDED = len(ADDED_ORDER) + 2
+SPRAWL_ACTIVITY = SPRAWL_FOLDED + 1
+SPRAWL_DEFINED = SPRAWL_FOLDED + 2
+
+
 def sprawl(stage):
-    """stage 1 is the simple setup, 2 adds every box with the question that
-    added it, and 3 folds the pile into Temporal."""
-    collapsed = stage == 3
-    grown = stage >= 2
+    """stage 1 is the simple setup. Stages 2 to 6 each add one box, in the
+    order the narration names them, with the question that added it. The last
+    stage (SPRAWL_FOLDED) folds the pile into Temporal. The next two add
+    definitions as the narration gives them: an Activity along the bottom
+    (SPRAWL_ACTIVITY), then a Standalone Activity along the top (SPRAWL_DEFINED)."""
+    collapsed = stage >= SPRAWL_FOLDED
+    added = set(ADDED_ORDER) if collapsed else set(ADDED_ORDER[:stage - 1])
     parts = []
 
     # Titles
+    parts.append(
+        f'<text id="definition" x="{W / 2}" y="190" font-family="{FONT}" font-size="96" fill="{FG}" text-anchor="middle" '
+        f'opacity="{show(stage == SPRAWL_DEFINED)}">'
+        '<tspan font-weight="600">Standalone Activity:</tspan>'
+        '<tspan font-weight="300"> an Activity started directly from your app</tspan></text>'
+    )
+    parts.append(
+        f'<text id="activity-definition" x="{W / 2}" y="1920" font-family="{FONT}" font-size="84" fill="{FG}" '
+        f'text-anchor="middle" opacity="{show(stage >= SPRAWL_ACTIVITY)}">'
+        '<tspan font-weight="600">Activity:</tspan>'
+        '<tspan font-weight="300"> a function that might fail, so Temporal retries it</tspan></text>'
+    )
     parts.append(text("title-1", 300, 300, "Send an email… later", size=120, weight=300, anchor="start",
                       opacity=show(not collapsed)))
-    parts.append(text("title-3", 300, 300, "What if the queue remembered every job?", size=110, weight=300,
-                      anchor="start", opacity=show(collapsed)))
 
     # The counter, top right
-    counts = {1: 3, 2: 8}
+    count = 3 + len(added)
     parts.append(text("count-label", 3200, 300, "Things we run:", size=64, fill=SOFT, weight=400, anchor="end",
                       opacity=show(not collapsed)))
-    for n in (3, 8):
+    for n in range(3, 9):
         parts.append(text(f"count-{n}", 3260, 304, str(n), size=110, weight=600, anchor="start",
-                          opacity=show(counts.get(stage) == n)))
+                          opacity=show(not collapsed and count == n)))
 
     # Temporal, behind everything that folds into it
     parts.append(
@@ -198,14 +212,14 @@ def sprawl(stage):
 
     # Connectors from the add-ons to the core
     connectors = {
-        "c-retry": ((C3, BOT[0]), (C3, MID[0] + MID[1])),
-        "c-scheduler": ((C2, TOP[0] + TOP[1]), (C2, MID[0])),
-        "c-dlq": ((C2, MID[0] + MID[1]), (C2, BOT[0])),
-        "c-status": ((C3, MID[0]), (C3, TOP[0] + TOP[1])),
-        "c-dashboard": ((C1, TOP[0] + TOP[1]), (C1, MID[0])),
+        "c-retry": ("Retry", (C3, BOT[0]), (C3, MID[0] + MID[1])),
+        "c-scheduler": ("Scheduler", (C2, TOP[0] + TOP[1]), (C2, MID[0])),
+        "c-dlq": ("DLQ", (C2, MID[0] + MID[1]), (C2, BOT[0])),
+        "c-status": ("Status", (C3, MID[0]), (C3, TOP[0] + TOP[1])),
+        "c-dashboard": ("Dashboard", (C1, TOP[0] + TOP[1]), (C1, MID[0])),
     }
-    for name, ((x1, y1), (x2, y2)) in connectors.items():
-        opacity = 1 if grown and not collapsed else HIDDEN
+    for name, (addon, (x1, y1), (x2, y2)) in connectors.items():
+        opacity = show(addon in added and not collapsed)
         parts.append(arrow(name, x1, y1, x2, y2, opacity=opacity, dashed=True, head=False))
 
     # The core path
@@ -237,40 +251,49 @@ def sprawl(stage):
         "Dashboard": (grid(C1, TOP), "neutral", "Dashboard", False),
     }
     for name, ((x, y, w, h), role, label, always) in addons.items():
-        row, label2 = ROWS[name]
+        row = ROWS[name]
         size = 50 if label == "Dead-letter queue" else 64
         if collapsed:
             y_row = ROW_Y0 + row * (ROW_H + ROW_GAP)
-            parts.append(box(name, ROW_X, y_row, ROW_W, ROW_H, role, label, size=56, label2=label2, show2=True))
+            parts.append(box(name, ROW_X, y_row, ROW_W, ROW_H, role, label, size=56))
         else:
-            opacity = show(always or grown)
-            parts.append(box(name, x, y, w, h, role, label, size=size, label2=label2, show2=False, opacity=opacity))
+            opacity = show(always or name in added)
+            parts.append(box(name, x, y, w, h, role, label, size=size, opacity=opacity))
 
     # The questions that added each box
     stickies = [
-        ("q-retry", 2650, 1395, ["Email provider", "is down?"], 3),
-        ("q-scheduler", 1700, 300, ["Send it an", "hour later?"], -3),
-        ("q-dlq", 805, 1395, ["Failed 5 times.", "Now what?"], -2),
-        ("q-status", 2650, 470, ["Did it actually", "send?"], 2),
-        ("q-dashboard", 805, 470, ["Is anything", "stuck?"], -3),
+        ("q-retry", "Retry", 2650, 1395, ["Email provider", "is down?"], 3),
+        ("q-scheduler", "Scheduler", 1700, 300, ["Send it an", "hour later?"], -3),
+        ("q-dlq", "DLQ", 805, 1395, ["Failed 5 times.", "Now what?"], -2),
+        ("q-status", "Status", 2650, 470, ["Did it actually", "send?"], 2),
+        ("q-dashboard", "Dashboard", 805, 470, ["Is anything", "stuck?"], -3),
     ]
-    for name, x, y, lines, rot in stickies:
-        parts.append(sticky(name, x, y, lines, rot, opacity=show(stage == 2)))
+    for name, addon, x, y, lines, rot in stickies:
+        parts.append(sticky(name, x, y, lines, rot, opacity=show(addon in added and not collapsed)))
 
     return svg("sprawl", '<g id="scene" transform="translate(0 90)">' + "".join(parts) + "</g>")
 
 
 # --- The mailbox and the tracked package -------------------------------------
 
+ANALOGY_FRAMES = 5
+
+
 def analogy(stage):
+    """One frame per line of narration. 1: the letter over the mailbox.
+    2: it drops through the slot, and we can't ask where it is. 3: the mailbox
+    dims and the package and its tracking number come in. 4: the status row.
+    5: the attempt count and the next try."""
     parts = []
     wq, wm, wl = PAL["warning"]
+    dropped = stage >= 2
+    left_dim = 0.35 if stage >= 3 else 1.0
 
     # Left: the mailbox, drawn like the Task Queue mailboxes in the getting-started
     # videos (edu-getting-started, 01-temporal-workers/mismatch-1.svg), scaled up.
     k, tx, ty = 1.5, 814, 930
     parts.append(
-        '<g id="Mailbox">'
+        f'<g id="Mailbox" opacity="{left_dim}">'
         '<defs>'
         '<linearGradient id="mb-post" x1="1661" y1="0" x2="1710" y2="0" gradientUnits="userSpaceOnUse">'
         '<stop stop-color="#33415A"/><stop offset="1" stop-color="#62759A"/></linearGradient>'
@@ -304,33 +327,33 @@ def analogy(stage):
         + text("mb-label", tx + (1738 - 1430) * k, ty + (991 - 760) * k + 22, "queue", size=67, weight=500, font=MONO)
         + "</g>"
     )
+    # The letter starts above the slot, and drops into it (fading) in frame 2.
     slot_x = tx + (1514 - 1430) * k
+    letter_y = 1000 if dropped else 650
     parts.append(
-        '<g id="Letter">'
+        f'<g id="Letter" opacity="{show(not dropped)}">'
         '<defs><linearGradient id="chip" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">'
         '<stop stop-color="#FFC971"/><stop offset="1" stop-color="#F0A01B"/></linearGradient></defs>'
-        f'<rect x="{slot_x - 190}" y="650" width="380" height="110" rx="22" fill="url(#chip)" filter="url(#glow-warning)"/>'
-        + text(None, slot_x, 722, "Reset email", size=52, fill="#1E1D1B", weight=600)
+        f'<rect id="letter-chip" x="{slot_x - 190}" y="{letter_y}" width="380" height="110" rx="22" fill="url(#chip)" '
+        'filter="url(#glow-warning)"/>'
+        + text("letter-label", slot_x, letter_y + 72, "Reset email", size=52, fill="#1E1D1B", weight=600)
         + "</g>"
     )
-    parts.append(arrow("drop", slot_x, 790, slot_x, ty - 20, dashed=True))
-    for name, x, y, words in [
-        ("ask-where", 540, 1060, "Where is it?"),
-        ("ask-arrived", 1660, 880, "Did it arrive?"),
-        ("ask-retry", 1680, 1440, "Will anyone retry?"),
-    ]:
-        width = len(words) * 30 + 90
-        parts.append(
-            f'<g id="{name}">'
-            f'<rect x="{x - width / 2}" y="{y - 62}" width="{width}" height="104" rx="52" fill="#1d2433" '
-            f'stroke="{PAL["neutral"][1]}" stroke-width="5"/>'
-            + text(None, x, y + 6, words, size=48, fill=SOFT, weight=500)
-            + "</g>"
-        )
-    parts.append(text("caption-left", 1100, 1720, "Dropping a job on a queue", size=68, weight=400))
+    parts.append(arrow("drop", slot_x, 790, slot_x, ty - 20, dashed=True, opacity=show(not dropped)))
+    x, y, words = 540, 1060, "Where is it?"
+    width = len(words) * 30 + 90
+    parts.append(
+        f'<g id="ask-where" opacity="{show(dropped) * left_dim}">'
+        f'<rect x="{x - width / 2}" y="{y - 62}" width="{width}" height="104" rx="52" fill="#1d2433" '
+        f'stroke="{PAL["neutral"][1]}" stroke-width="5"/>'
+        + text(None, x, y + 6, words, size=48, fill=SOFT, weight=500)
+        + "</g>"
+    )
+    parts.append(text("caption-left", 1100, 1720, "Dropping a job on a queue", size=68, weight=400,
+                      opacity=left_dim))
 
     # Right: the package and its tracking page
-    right = show(stage >= 2)
+    right = show(stage >= 3)
     px, py, s = 2300, 1060, 230
     top = f"M{px} {py - s} L{px + s * 1.1} {py - s * 0.5} L{px} {py} L{px - s * 1.1} {py - s * 0.5} Z"
     left = f"M{px - s * 1.1} {py - s * 0.5} L{px} {py} L{px} {py + s * 1.2} L{px - s * 1.1} {py + s * 0.7} Z"
@@ -344,20 +367,26 @@ def analogy(stage):
         "</g>"
     )
     cx, cy, cw, ch = 2660, 680, 900, 720
+    # Each row comes in as the narration gets to it, and the card grows to fit.
     rows = [
-        ("TRACKING", "reset-email-u_1046", FG, MONO),
-        ("STATUS", "Delivery attempted", PAL["warning"][2], FONT),
-        ("ATTEMPT", "6", FG, FONT),
-        ("NEXT TRY", "in 32 seconds", FG, FONT),
+        ("track", "TRACKING", "reset-email-u_1046", FG, MONO, 3),
+        ("status", "STATUS", "Delivery attempted", PAL["warning"][2], FONT, 4),
+        ("attempt", "ATTEMPT", "6", FG, FONT, 5),
+        ("next", "NEXT TRY", "in 32 seconds", FG, FONT, 5),
     ]
+    shown = sum(1 for row in rows if stage >= row[-1]) or 1
+    ch = 80 + 160 * shown
     card = (
-        f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="36" fill="#15151c" stroke="{PAL["brand"][2]}" '
-        f'stroke-width="6" filter="url(#glow-brand)"/>'
+        f'<rect id="card" x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="36" fill="#15151c" '
+        f'stroke="{PAL["brand"][2]}" stroke-width="6" filter="url(#glow-brand)"/>'
     )
-    for i, (label, value, color, font) in enumerate(rows):
+    for i, (name, label, value, color, font, first) in enumerate(rows):
         y = cy + 150 + i * 160
-        card += text(None, cx + 60, y - 50, label, size=34, fill=SOFT, weight=600, anchor="start")
-        card += text(None, cx + 60, y + 14, value, size=58, fill=color, weight=500, anchor="start", font=font)
+        o = show(stage >= first)
+        card += text(f"{name}-label", cx + 60, y - 50, label, size=34, fill=SOFT, weight=600, anchor="start",
+                     opacity=o)
+        card += text(f"{name}-value", cx + 60, y + 14, value, size=58, fill=color, weight=500, anchor="start",
+                     font=font, opacity=o)
     parts.append(f'<g id="Tracking" opacity="{right}">{card}</g>')
     parts.append(text("caption-right", 2900, 1720, "Starting a Standalone Activity", size=68, weight=400,
                       opacity=right))
@@ -468,7 +497,7 @@ def dedup(stage):
     parts.append(arrow("a-click-2", 1040, 1440, 1480, 1150, opacity=on))
     parts.append(text("same-caption", 1300, 1420, "Same ID, so no second job", size=52, fill=SOFT, weight=500, anchor="start",
                       opacity=on))
-    parts.append(box("Inbox", 2950, 960, 620, 260, "success", "One email"))
+    parts.append(box("Inbox", 2950, 960, 620, 260, "success", "One reset link", size=56))
     parts.append(text("inbox-caption", 3260, 1300, "to amy@example.com", size=48, fill=SOFT, weight=400, font=MONO))
     parts.append(arrow("a-send", 2520, 1090, 2930, 1090))
     return svg("dedup", "".join(parts))
@@ -529,9 +558,8 @@ def retry(stage):
 
 def main():
     frames = {
-        **{f"sprawl-{n}.svg": sprawl(n) for n in range(1, 4)},
-        "analogy-1.svg": analogy(1),
-        "analogy-2.svg": analogy(2),
+        **{f"sprawl-{n}.svg": sprawl(n) for n in range(1, SPRAWL_DEFINED + 1)},
+        **{f"analogy-{n}.svg": analogy(n) for n in range(1, ANALOGY_FRAMES + 1)},
         "job.svg": job(),
         **{f"job-ring-{n}.svg": job_ring(n) for n in range(1, 5)},
         "dedup-1.svg": dedup(1),
