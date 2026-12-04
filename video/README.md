@@ -6,7 +6,7 @@ The slide deck that scripts the "Where Did That Email Go?" video, about why Stan
 
 | Deck | What it covers |
 |:--|:--|
-| [`slides/01-why-standalone-activities.md`](slides/01-why-standalone-activities.md) | A five-minute demo. Opens on a password reset email that never arrived, shows the pile of systems teams build around a job queue, then folds it into Temporal: what starting a Standalone Activity takes, the job retrying in the Web UI, a double click that starts one job, and the upgrade path into a Workflow. No SDK code, so it fits any language. |
+| [`slides/01-why-standalone-activities.md`](slides/01-why-standalone-activities.md) | A five-minute demo. Opens on a password reset email that never arrived, shows the pile of systems teams build around a job queue, then folds it into Temporal: what starting a Standalone Activity takes, the job retrying in the Web UI, and the upgrade path into a Workflow. No SDK code, so it fits any language. |
 
 The narration is in each slide's speaker notes. `make transcript` writes it out as plain text to `build/transcript/` for the teleprompter. Serve the deck with `slides/run.sh` and open <http://localhost:8000/>; press `S` for the speaker notes.
 

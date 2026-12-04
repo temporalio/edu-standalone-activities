@@ -148,8 +148,8 @@ TOP, MID, BOT = (470, 220), (900, 260), (1380, 220)
 
 # Which row of Temporal each add-on box folds into. The boxes keep their
 # labels, so the fold has nothing new to read.
-ROWS = {"Queue": 0, "Retry": 1, "Scheduler": 2, "Status": 3, "DLQ": 4, "Dashboard": 5}
-T_X, T_Y, T_W, T_H = 1050, 400, 1700, 1360
+ROWS = {"Queue": 0, "Retry": 1, "Scheduler": 2, "Status": 3, "Dashboard": 4}
+T_X, T_Y, T_W, T_H = 1050, 400, 1700, 1180
 ROW_X, ROW_W, ROW_H, ROW_Y0, ROW_GAP = 1120, 1560, 150, 640, 30
 
 
@@ -159,7 +159,7 @@ def grid(col, row):
 
 
 # The order the narration names the add-ons in, one per frame.
-ADDED_ORDER = ["Retry", "Status", "Scheduler", "DLQ", "Dashboard"]
+ADDED_ORDER = ["Status", "Retry", "Scheduler", "Dashboard"]
 SPRAWL_FOLDED = len(ADDED_ORDER) + 2
 SPRAWL_ACTIVITY = SPRAWL_FOLDED + 1
 SPRAWL_DEFINED = SPRAWL_FOLDED + 2
@@ -183,10 +183,10 @@ def sprawl(stage):
         '<tspan font-weight="300"> an Activity started directly from your app</tspan></text>'
     )
     parts.append(
-        f'<text id="activity-definition" x="{W / 2}" y="1920" font-family="{FONT}" font-size="84" fill="{FG}" '
+        f'<text id="activity-definition" x="{W / 2}" y="1740" font-family="{FONT}" font-size="84" fill="{FG}" '
         f'text-anchor="middle" opacity="{show(stage >= SPRAWL_ACTIVITY)}">'
         '<tspan font-weight="600">Activity:</tspan>'
-        '<tspan font-weight="300"> a function that might fail, so Temporal retries it</tspan></text>'
+        '<tspan font-weight="300"> a unit of work that Temporal retries if it fails</tspan></text>'
     )
     parts.append(text("title-1", 300, 300, "Send an email… later", size=120, weight=300, anchor="start",
                       opacity=show(not collapsed)))
@@ -195,7 +195,7 @@ def sprawl(stage):
     count = 3 + len(added)
     parts.append(text("count-label", 3200, 300, "Things we run:", size=64, fill=SOFT, weight=400, anchor="end",
                       opacity=show(not collapsed)))
-    for n in range(3, 9):
+    for n in range(3, 3 + len(ADDED_ORDER) + 1):
         parts.append(text(f"count-{n}", 3260, 304, str(n), size=110, weight=600, anchor="start",
                           opacity=show(not collapsed and count == n)))
 
@@ -214,7 +214,6 @@ def sprawl(stage):
     connectors = {
         "c-retry": ("Retry", (C3, BOT[0]), (C3, MID[0] + MID[1])),
         "c-scheduler": ("Scheduler", (C2, TOP[0] + TOP[1]), (C2, MID[0])),
-        "c-dlq": ("DLQ", (C2, MID[0] + MID[1]), (C2, BOT[0])),
         "c-status": ("Status", (C3, MID[0]), (C3, TOP[0] + TOP[1])),
         "c-dashboard": ("Dashboard", (C1, TOP[0] + TOP[1]), (C1, MID[0])),
     }
@@ -246,25 +245,22 @@ def sprawl(stage):
         "Queue": (grid(C2, MID), "info", "Queue", True),
         "Retry": (grid(C3, BOT), "warning", "Retry logic", False),
         "Scheduler": (grid(C2, TOP), "pink", "Scheduler", False),
-        "DLQ": (grid(C2, BOT), "danger", "Dead-letter queue", False),
         "Status": (grid(C3, TOP), "success", "Status table", False),
         "Dashboard": (grid(C1, TOP), "neutral", "Dashboard", False),
     }
     for name, ((x, y, w, h), role, label, always) in addons.items():
         row = ROWS[name]
-        size = 50 if label == "Dead-letter queue" else 64
         if collapsed:
             y_row = ROW_Y0 + row * (ROW_H + ROW_GAP)
             parts.append(box(name, ROW_X, y_row, ROW_W, ROW_H, role, label, size=56))
         else:
             opacity = show(always or name in added)
-            parts.append(box(name, x, y, w, h, role, label, size=size, opacity=opacity))
+            parts.append(box(name, x, y, w, h, role, label, opacity=opacity))
 
     # The questions that added each box
     stickies = [
         ("q-retry", "Retry", 2650, 1395, ["Email provider", "is down?"], 3),
-        ("q-scheduler", "Scheduler", 1700, 300, ["Send it an", "hour later?"], -3),
-        ("q-dlq", "DLQ", 805, 1395, ["Failed 5 times.", "Now what?"], -2),
+        ("q-scheduler", "Scheduler", 1700, 300, ["Try again", "in a minute?"], -3),
         ("q-status", "Status", 2650, 470, ["Did it actually", "send?"], 2),
         ("q-dashboard", "Dashboard", 805, 470, ["Is anything", "stuck?"], -3),
     ]
@@ -482,27 +478,6 @@ def job_ring(row):
     return svg(f"job-ring-{row}", job_card(glow=False) + callout("ring", cx + 50, y + 10, cw - 100, row_h - 40))
 
 
-# --- The double click: two starts, one job ------------------------------------
-
-def dedup(stage):
-    on = show(stage >= 2)
-    parts = [text("title", 300, 300, "Clicking twice starts one job", size=110, weight=300, anchor="start")]
-    parts.append(box("Click-1", 300, 650, 720, 230, "brand", "Click 1"))
-    parts.append(box("Click-2", 300, 1360, 720, 230, "brand", "Click 2", opacity=on))
-    parts.append(text("id-1", 660, 960, "id: reset-email-u_1046", size=44, fill=SOFT, weight=500, font=MONO))
-    parts.append(text("id-2", 660, 1670, "id: reset-email-u_1046", size=44, fill=SOFT, weight=500, font=MONO, opacity=on))
-    parts.append(box("Job", 1500, 960, 1000, 260, "accent", "reset-email-u_1046", size=54, font=MONO))
-    parts.append(text("job-caption", 2000, 900, "One job in Temporal", size=56, fill=SOFT, weight=400))
-    parts.append(arrow("a-click-1", 1040, 800, 1480, 1040))
-    parts.append(arrow("a-click-2", 1040, 1440, 1480, 1150, opacity=on))
-    parts.append(text("same-caption", 1300, 1420, "Same ID, so no second job", size=52, fill=SOFT, weight=500, anchor="start",
-                      opacity=on))
-    parts.append(box("Inbox", 2950, 960, 620, 260, "success", "One reset link", size=56))
-    parts.append(text("inbox-caption", 3260, 1300, "to amy@example.com", size=48, fill=SOFT, weight=400, font=MONO))
-    parts.append(arrow("a-send", 2520, 1090, 2930, 1090))
-    return svg("dedup", "".join(parts))
-
-
 # --- Web UI screenshots with callouts -------------------------------------------
 
 IMAGES = "images/01-why-standalone-activities"
@@ -562,8 +537,6 @@ def main():
         **{f"analogy-{n}.svg": analogy(n) for n in range(1, ANALOGY_FRAMES + 1)},
         "job.svg": job(),
         **{f"job-ring-{n}.svg": job_ring(n) for n in range(1, 5)},
-        "dedup-1.svg": dedup(1),
-        "dedup-2.svg": dedup(2),
         "callers-1.svg": callers(1),
         "callers-2.svg": callers(2),
         "ui-list.svg": screenshot("list", "ui-list.png", None, [("hl", 19, 461, 574, 77)]),

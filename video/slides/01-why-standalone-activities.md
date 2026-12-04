@@ -4,7 +4,7 @@
 
 Note:
 
-Have you ever clicked Forgot Password, and the email just never showed up? So you click it again. A few minutes later, two different reset emails arrive, each with its own link, and the one in the first email doesn't work anymore.
+Have you ever clicked Forgot Password, and the email just never showed up? You wait, check your spam folder, and still nothing. So where did it go?
 
 ---
 
@@ -15,7 +15,7 @@ Have you ever clicked Forgot Password, and the email just never showed up? So yo
 
 Note:
 
-Behind that button, the app usually doesn't send the email right away. It puts a job on a queue, something like "send Amy a reset email," and a Worker sends it a moment later. If the email provider is down, or the Worker restarts halfway through, that job can get stuck or just disappear, and nobody can tell you what happened to it. That's why you end up clicking again, and now two jobs send two different links.
+Behind that button, the app usually doesn't send the email right away. It puts a job on a queue, something like "send Amy a reset email," and a Worker sends it a moment later. If the email provider is down, or the Worker restarts halfway through, that job can get stuck or just disappear, and nobody can tell you what happened to it.
 
 ---
 
@@ -53,7 +53,7 @@ Once it's through the slot, it's hard to find out what happened to it.
 
 Note:
 
-To find out where jobs are, and keep them from disappearing, teams keep adding pieces: retry logic,
+So teams start adding pieces. First, a status table, so the Worker writes down what happened to each job.
 
 ---
 
@@ -61,7 +61,7 @@ To find out where jobs are, and keep them from disappearing, teams keep adding p
 
 Note:
 
-a status table,
+Then the email provider goes down, and that table fills up with failures. So we add retry logic.
 
 ---
 
@@ -69,7 +69,7 @@ a status table,
 
 Note:
 
-a scheduler,
+But retrying right away just hits the provider while it's still down, so we need a scheduler to try again later.
 
 ---
 
@@ -77,19 +77,11 @@ a scheduler,
 
 Note:
 
-a dead-letter queue for jobs that keep failing,
+With jobs in all these places, we need a dashboard to see them. Now we're running seven things to send one email.
 
 ---
 
-![](images/01-why-standalone-activities/sprawl-6.svg) <!-- .element: data-morph="sprawl" -->
-
-Note:
-
-and a dashboard to watch it all. Now we're running eight things to send one email.
-
----
-
-![](images/01-why-standalone-activities/sprawl-7.svg) <!-- .element: data-morph="sprawl" data-morph-duration="1800" -->
+![](images/01-why-standalone-activities/sprawl-6.svg) <!-- .element: data-morph="sprawl" data-morph-duration="1800" -->
 
 Note:
 
@@ -97,15 +89,15 @@ Standalone Activities fold all of that into Temporal.
 
 ---
 
-![](images/01-why-standalone-activities/sprawl-8.svg) <!-- .element: data-morph="sprawl" -->
+![](images/01-why-standalone-activities/sprawl-7.svg) <!-- .element: data-morph="sprawl" -->
 
 Note:
 
-An Activity is a function that might fail, like calling an email provider, so Temporal retries it for us.
+An Activity is a unit of work, like calling an email provider, and if it fails, Temporal retries it for us.
 
 ---
 
-![](images/01-why-standalone-activities/sprawl-9.svg) <!-- .element: data-morph="sprawl" -->
+![](images/01-why-standalone-activities/sprawl-8.svg) <!-- .element: data-morph="sprawl" -->
 
 Note:
 
@@ -197,22 +189,6 @@ When it recovers, the next attempt goes through and this page says Completed.
 
 ---
 
-![](images/01-why-standalone-activities/dedup-1.svg) <!-- .element: data-morph="dedup" -->
-
-Note:
-
-Remember clicking Forgot Password twice at the start? The first click starts a job with the ID reset-email-u_1046.
-
----
-
-![](images/01-why-standalone-activities/dedup-2.svg) <!-- .element: data-morph="dedup" -->
-
-Note:
-
-The second click tries to start a job with the same ID. That job's still running, so Temporal doesn't start another one, and Amy doesn't get a second reset link.
-
----
-
 ![](images/01-why-standalone-activities/callers-1.svg) <!-- .element: data-morph="callers" -->
 
 Note:
@@ -236,7 +212,7 @@ If password resets later need more steps, like checking for suspicious activity 
 
 Note:
 
-So where did Amy's first email go? With a Standalone Activity, we can open the job and see. To try this yourself, check out the hands-on tutorial linked in the video, Build a Job Queue with Standalone Activities. Thanks for watching.
+So where did Amy's email go? With a Standalone Activity, we can open the job and see: the email provider was down, Temporal kept retrying, and the email went out as soon as it came back. To try this yourself, check out the hands-on tutorial linked in the video, Build a Job Queue with Standalone Activities. Thanks for watching.
 
 ---
 
