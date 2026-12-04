@@ -1,0 +1,16 @@
+# Built from the sources by `make`, never edited by hand
+build/
+
+# Downloaded music; music licences usually don't allow sharing the file itself
+assets/music.mp3
+
+__pycache__/
+
+# IDE dirs
+.idea/
+
+# Mac OS junk
+.DS_Store
+
+# editor junk
+.*.swp

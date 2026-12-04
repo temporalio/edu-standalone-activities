@@ -1,0 +1,32 @@
+<svg width="1000" height="1000" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g clip-path="url(#clip0_725_524)">
+<g filter="url(#filter0_d_725_524)">
+<use xlink:href="#stroke0_725_524" fill="url(#paint0_linear_725_524)"/>
+<mask id="stroke1_725_524" fill="white">
+<use xlink:href="#stroke0_725_524"/>
+</mask>
+<path d="M10.7329 100C10.7329 100 11.8878 86.1409 17.085 81.5211C22.2822 76.324 39.0286 73.4366 41.3385 70.5493C42.4934 68.2395 42.4934 61.8873 41.3385 59.5775C38.4512 57.8451 36.7188 53.2254 36.4878 51.031C35.4484 52.4169 32.9075 52.1859 32.2146 49.1831C31.5216 46.2958 31 42 32.2146 41.0986C33.4291 40.1972 34.5244 41.3296 34.5244 41.3296C32.6765 29.5493 37.2963 18 50 18C62.7037 18 67.3235 29.5493 65.4756 41.3296C65.4756 41.3296 66.5709 40.1972 67.7854 41.0986C69 42 68.4784 46.2958 67.7854 49.1831C67.0925 52.1859 64.5516 52.4169 63.5122 51.031C63.2812 53.2254 61.5488 57.8451 58.6615 59.5775C57.5066 61.8873 57.5066 68.2395 58.6615 70.5493C60.9714 73.4366 77.7178 76.324 82.915 81.5211C88.1122 86.1409 89.2671 100 89.2671 100H10.7329Z" stroke-width="2" stroke="#6169ED" mask="url(#stroke1_725_524)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_725_524" x="-19.2671" y="-12" width="138.534" height="142" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="15"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.380392 0 0 0 0 0.411765 0 0 0 0 0.929412 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_725_524"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_725_524" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_725_524" x1="10.7329" y1="18" x2="10.7329" y2="100" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4B53F5"/>
+<stop offset="0.55" stop-color="#1C0DB2"/>
+<stop offset="1" stop-color="#120880"/>
+</linearGradient>
+<clipPath id="clip0_725_524">
+<rect width="100" height="100" fill="white"/>
+</clipPath>
+<path id="stroke0_725_524" d="M10.7329 100C10.7329 100 11.8878 86.1409 17.085 81.5211C22.2822 76.324 39.0286 73.4366 41.3385 70.5493C42.4934 68.2395 42.4934 61.8873 41.3385 59.5775C38.4512 57.8451 36.7188 53.2254 36.4878 51.031C35.4484 52.4169 32.9075 52.1859 32.2146 49.1831C31.5216 46.2958 31 42 32.2146 41.0986C33.4291 40.1972 34.5244 41.3296 34.5244 41.3296C32.6765 29.5493 37.2963 18 50 18C62.7037 18 67.3235 29.5493 65.4756 41.3296C65.4756 41.3296 66.5709 40.1972 67.7854 41.0986C69 42 68.4784 46.2958 67.7854 49.1831C67.0925 52.1859 64.5516 52.4169 63.5122 51.031C63.2812 53.2254 61.5488 57.8451 58.6615 59.5775C57.5066 61.8873 57.5066 68.2395 58.6615 70.5493C60.9714 73.4366 77.7178 76.324 82.915 81.5211C88.1122 86.1409 89.2671 100 89.2671 100H10.7329Z"/>
+</defs>
+</svg>
