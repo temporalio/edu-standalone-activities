@@ -1,0 +1,14 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="inside-stroke-1">
+<g id="Box">
+<use xlink:href="#stroke0_9001_1" fill="#1C0DB2"/>
+<mask id="stroke1_9001_1" fill="white">
+<use xlink:href="#stroke0_9001_1"/>
+</mask>
+<path d="M200 300H500V600H200V300Z" stroke="#444CE7" stroke-width="40" mask="url(#stroke1_9001_1)"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_9001_1" d="M200 300H500V600H200V300Z"/>
+</defs>
+</svg>

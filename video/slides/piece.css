@@ -1,0 +1,7 @@
+/* Styles this piece adds on top of temporal.css (which the template owns).
+   index.html loads this file after temporal.css. */
+
+/* The closing slide: more room between "Thanks for watching" and the left edge. */
+.reveal section.thanks h1 {
+  padding-left: 60px;
+}

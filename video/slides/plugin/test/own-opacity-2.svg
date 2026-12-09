@@ -1,0 +1,11 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="own-opacity-2">
+<rect id="Anchor" x="700" y="650" width="200" height="40" rx="20" fill="#5B5BD6"/>
+<g id="Half" opacity="0.5">
+<rect x="300" y="250" width="400" height="300" rx="24" fill="#E54D2E"/>
+</g>
+<g id="Hidden" opacity="0.01">
+<rect x="900" y="250" width="400" height="300" rx="24" fill="#E54D2E"/>
+</g>
+</g>
+</svg>

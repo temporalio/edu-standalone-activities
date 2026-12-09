@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Placeholder image">
+  <rect width="480" height="360" rx="12" fill="#243349" stroke="#465a78" stroke-width="2"/>
+  <path d="M60 300 L180 170 L250 240 L320 160 L420 300 Z" fill="#667ca1"/>
+  <circle cx="360" cy="90" r="34" fill="#6169ed" opacity="0.9"/>
+  <text x="240" y="336" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" fill="#fbfbfa" opacity="0.7">your image here</text>
+</svg>

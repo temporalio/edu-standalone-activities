@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>SVG morph tests</title>
+
+    <!-- Reveal.js core + theme (CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reset.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/black.css" id="theme" />
+
+    <!-- Code highlighting theme is defined in temporal.css, mapped onto the palette. -->
+    <!-- (No external highlight.js theme is loaded.) -->
+
+    <!-- Custom overrides (must come last so they win over the base theme) -->
+    <link rel="stylesheet" href="../temporal.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <section
+            data-markdown="test/slides.md"
+            data-separator="^\r?\n---\r?\n$"
+            data-separator-vertical="^\r?\n----\r?\n$"
+            data-separator-notes="^Note:"
+          ></section>
+        </section>
+      </div>
+    </div>
+
+    <!-- Reveal.js core -->
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+    <!-- Plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/markdown/markdown.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js-mermaid-plugin@2/plugin/mermaid/mermaid.js"></script>
+    <script src="svg-morph.js"></script>
+
+    <script>
+      // Notes are off by default; the PDF export turns them on with ?showNotes
+      // (export-pdf.sh --notes), so the live deck stays clean. ?stacked forces
+      // the notes-below-slide layout at any resolution (export-pdf.sh --stacked).
+      const params = new URLSearchParams(location.search);
+      if (params.has("stacked")) {
+        document.documentElement.classList.add("stacked-notes");
+      }
+      Reveal.initialize({
+        transition: "fast",
+        hash: true,
+        slideNumber: false,
+        showNotes: params.has("showNotes"),
+        controls: false,
+        progress: false,
+        margin: 0,
+        maxScale: 8.0,
+        // center: false,
+        plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealMermaid, SvgMorph],
+      });
+    </script>
+  </body>
+</html>
