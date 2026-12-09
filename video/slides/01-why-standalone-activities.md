@@ -4,7 +4,7 @@
 
 Note:
 
-Have you ever clicked Forgot Password, and the email just never showed up? You wait, check your spam folder, and still nothing. So where did it go?
+Have you ever clicked Forgot Password and then waited for an email that never came? Maybe it’s just late, or maybe it’s gone for good.
 
 ---
 
@@ -212,7 +212,7 @@ If password resets later need more steps, like checking for suspicious activity 
 
 Note:
 
-So where did Amy's email go? With a Standalone Activity, we can open the job and see: the email provider was down, Temporal kept retrying, and the email went out as soon as it came back. To try this yourself, check out the hands-on tutorial linked in the video, Build a Job Queue with Standalone Activities. Thanks for watching.
+As for Amy’s email, it was never lost. The provider was down for a while, so Temporal kept retrying, and the email went out once the provider came back. We didn’t have to guess any of that, because it was all there when we opened the job. If you want to build this yourself, the hands-on tutorial, Build a Job Queue with Standalone Activities, is linked below. Thanks for watching.
 
 ---
 
